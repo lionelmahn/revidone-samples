@@ -99,6 +99,7 @@ export async function createTestApp() {
       const appointment: Appointment = {
         id: randomUUID(),
         startAt: new Date('2027-01-19T09:00:00+07:00'),
+        durationMinutes: 30,
         status: 'BOOKED',
         note: null,
         createdAt: clock.now(),

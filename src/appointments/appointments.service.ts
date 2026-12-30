@@ -12,6 +12,7 @@ import { AppointmentsRepository } from './appointments.repository.js';
 export interface CreateAppointmentInput {
   doctorId: string;
   startAt: Date;
+  durationMinutes: 30 | 60;
   note?: string;
 }
 
@@ -38,6 +39,7 @@ export class AppointmentsService {
       patientId,
       doctorId: doctor.id,
       startAt: input.startAt,
+      durationMinutes: input.durationMinutes,
       status: 'BOOKED',
       note: input.note ?? null,
       createdAt: this.clock.now(),
@@ -64,6 +66,11 @@ export class AppointmentsService {
 
   private async isSlotTaken(doctorId: string, startAt: Date): Promise<boolean> {
     const appointments = await this.appointments.findByDoctor(doctorId);
-    return appointments.some((a) => a.startAt.getTime() === startAt.getTime());
+    return appointments.some((a) => {
+      const endAt = new Date(
+        a.startAt.getTime() + a.durationMinutes * 60 * 1000,
+      );
+      return startAt >= a.startAt && startAt < endAt;
+    });
   }
 }

@@ -12,6 +12,11 @@ const createSchema = z.object({
   startAt: z.iso
     .datetime({ offset: true, error: 'Giờ khám không hợp lệ' })
     .transform((value) => new Date(value)),
+  durationMinutes: z
+    .union([z.literal(30), z.literal(60)], {
+      error: 'Thời lượng khám là 30 hoặc 60 phút',
+    })
+    .default(30),
   note: z.string().max(500, 'Ghi chú tối đa 500 ký tự').optional(),
 });
 
