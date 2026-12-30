@@ -6,6 +6,7 @@ import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { validate } from '../common/validate.js';
 import type { User } from '../users/user.js';
 import { AppointmentsService } from './appointments.service.js';
+import { ConfirmationsService } from './confirmations.service.js';
 
 const createSchema = z.object({
   doctorId: z.uuid('Mã bác sĩ không hợp lệ'),
@@ -18,12 +19,20 @@ const createSchema = z.object({
 @Controller('appointments')
 @UseGuards(AuthGuard, RolesGuard)
 export class AppointmentsController {
-  constructor(private readonly appointments: AppointmentsService) {}
+  constructor(
+    private readonly appointments: AppointmentsService,
+    private readonly confirmations: ConfirmationsService,
+  ) {}
 
   @Post()
   @Roles('PATIENT')
-  create(@CurrentUser() user: User, @Body() body: unknown) {
-    return this.appointments.create(user.id, validate(createSchema, body));
+  async create(@CurrentUser() user: User, @Body() body: unknown) {
+    const appointment = await this.appointments.create(
+      user.id,
+      validate(createSchema, body),
+    );
+    await this.confirmations.send(user, appointment);
+    return appointment;
   }
 
   @Get('mine')
