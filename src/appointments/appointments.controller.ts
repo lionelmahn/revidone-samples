@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
@@ -15,6 +15,12 @@ const createSchema = z.object({
   note: z.string().max(500, 'Ghi chú tối đa 500 ký tự').optional(),
 });
 
+const listSchema = z.object({
+  status: z
+    .enum(['BOOKED', 'DONE'], { error: 'Trạng thái không hợp lệ' })
+    .optional(),
+});
+
 @Controller('appointments')
 @UseGuards(AuthGuard, RolesGuard)
 export class AppointmentsController {
@@ -28,7 +34,8 @@ export class AppointmentsController {
 
   @Get('mine')
   @Roles('PATIENT')
-  listMine(@CurrentUser() user: User) {
-    return this.appointments.listMine(user.id);
+  listMine(@CurrentUser() user: User, @Query() query: unknown) {
+    const { status } = validate(listSchema, query);
+    return this.appointments.listMine(user.id, status);
   }
 }
