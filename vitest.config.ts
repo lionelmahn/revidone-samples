@@ -8,5 +8,8 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    // Lần chạy đầu trên ổ cứng chậm có thể mất hơn 10 giây để nạp thư viện
+    hookTimeout: 60_000,
+    testTimeout: 60_000,
   },
 });
