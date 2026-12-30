@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
@@ -15,6 +15,11 @@ const createSchema = z.object({
   note: z.string().max(500, 'Ghi chú tối đa 500 ký tự').optional(),
 });
 
+const pageSchema = z.object({
+  page: z.coerce.number().int().min(1, 'Số trang bắt đầu từ 1').default(1),
+  pageSize: z.coerce.number().int().min(1).default(10),
+});
+
 @Controller('appointments')
 @UseGuards(AuthGuard, RolesGuard)
 export class AppointmentsController {
@@ -28,7 +33,8 @@ export class AppointmentsController {
 
   @Get('mine')
   @Roles('PATIENT')
-  listMine(@CurrentUser() user: User) {
-    return this.appointments.listMine(user.id);
+  listMine(@CurrentUser() user: User, @Query() query: unknown) {
+    const { page, pageSize } = validate(pageSchema, query);
+    return this.appointments.listMine(user.id, page, pageSize);
   }
 }
