@@ -3,6 +3,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { Clock } from '../common/clock.js';
 import { DoctorsService } from '../doctors/doctors.service.js';
@@ -51,6 +52,21 @@ export class AppointmentsService {
     return appointments.sort(
       (a, b) => a.startAt.getTime() - b.startAt.getTime(),
     );
+  }
+
+  async getDetail(id: string) {
+    const appointment = await this.appointments.findById(id);
+    if (!appointment) {
+      throw new NotFoundException('Không tìm thấy lịch khám');
+    }
+    const doctor = await this.doctors.get(appointment.doctorId);
+    return {
+      id: appointment.id,
+      doctorName: doctor.fullName,
+      startAt: appointment.startAt,
+      status: appointment.status,
+      note: appointment.note,
+    };
   }
 
   private assertValidStart(startAt: Date): void {
