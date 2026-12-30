@@ -1,4 +1,4 @@
-export type AppointmentStatus = 'BOOKED' | 'DONE';
+export type AppointmentStatus = 'BOOKED' | 'DONE' | 'CANCELLED';
 
 export interface Appointment {
   id: string;
@@ -8,6 +8,7 @@ export interface Appointment {
   status: AppointmentStatus;
   /** Triệu chứng bệnh nhân ghi khi đặt lịch */
   note: string | null;
+  cancelReason?: string;
   createdAt: Date;
 }
 
