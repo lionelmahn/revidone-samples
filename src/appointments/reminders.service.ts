@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { formatVietnamTime } from '../common/vietnam-time.js';
 import { DoctorsService } from '../doctors/doctors.service.js';
 import { Mailer } from '../notifications/mailer.js';
 import type { User } from '../users/user.js';
@@ -13,11 +14,7 @@ export class RemindersService {
 
   async remindPatient(patient: User, appointment: Appointment): Promise<void> {
     const doctor = await this.doctors.get(appointment.doctorId);
-    const time = new Intl.DateTimeFormat('vi-VN', {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      dateStyle: 'short',
-      timeStyle: 'short',
-    }).format(appointment.startAt);
+    const time = formatVietnamTime(appointment.startAt);
     await this.mailer.send(
       patient.email,
       'Nhắc lịch khám',
@@ -30,11 +27,7 @@ export class RemindersService {
     patient: User,
     appointment: Appointment,
   ): Promise<void> {
-    const time = new Intl.DateTimeFormat('vi-VN', {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      dateStyle: 'short',
-      timeStyle: 'short',
-    }).format(appointment.startAt);
+    const time = formatVietnamTime(appointment.startAt);
     await this.mailer.send(
       doctorEmail,
       'Lịch khám sắp tới',
