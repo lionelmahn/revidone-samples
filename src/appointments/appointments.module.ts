@@ -5,12 +5,18 @@ import { NotificationsModule } from '../notifications/notifications.module.js';
 import { AppointmentsController } from './appointments.controller.js';
 import { AppointmentsRepository } from './appointments.repository.js';
 import { AppointmentsService } from './appointments.service.js';
+import { RatingsService } from './ratings.service.js';
 import { RemindersService } from './reminders.service.js';
 
 @Module({
   imports: [AuthModule, DoctorsModule, NotificationsModule],
   controllers: [AppointmentsController],
-  providers: [AppointmentsRepository, AppointmentsService, RemindersService],
+  providers: [
+    AppointmentsRepository,
+    AppointmentsService,
+    RatingsService,
+    RemindersService,
+  ],
   exports: [AppointmentsRepository, RemindersService],
 })
 export class AppointmentsModule {}
