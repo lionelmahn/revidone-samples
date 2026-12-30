@@ -36,6 +36,14 @@ export class SessionsRepository {
     this.items.delete(this.hash(token));
   }
 
+  async revokeAll(userId: string): Promise<void> {
+    for (const [key, session] of this.items) {
+      if (session.userId === userId) {
+        this.items.delete(key);
+      }
+    }
+  }
+
   private hash(token: string): string {
     return createHash('sha256').update(token).digest('hex');
   }
