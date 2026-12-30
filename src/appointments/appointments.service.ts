@@ -6,7 +6,11 @@ import {
 } from '@nestjs/common';
 import { Clock } from '../common/clock.js';
 import { DoctorsService } from '../doctors/doctors.service.js';
-import { SLOT_MINUTES, type Appointment } from './appointment.js';
+import {
+  SLOT_MINUTES,
+  type Appointment,
+  type AppointmentStatus,
+} from './appointment.js';
 import { AppointmentsRepository } from './appointments.repository.js';
 
 export interface CreateAppointmentInput {
@@ -46,11 +50,14 @@ export class AppointmentsService {
     return appointment;
   }
 
-  async listMine(patientId: string): Promise<Appointment[]> {
+  async listMine(
+    patientId: string,
+    status?: AppointmentStatus,
+  ): Promise<Appointment[]> {
     const appointments = await this.appointments.findByPatient(patientId);
-    return appointments.sort(
-      (a, b) => a.startAt.getTime() - b.startAt.getTime(),
-    );
+    return appointments
+      .filter((a) => !status || a.status === status)
+      .sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
   }
 
   private assertValidStart(startAt: Date): void {
