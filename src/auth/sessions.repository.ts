@@ -36,6 +36,16 @@ export class SessionsRepository {
     this.items.delete(this.hash(token));
   }
 
+  /** Đăng xuất mọi thiết bị của người dùng, trừ thiết bị đang dùng */
+  async revokeOthers(userId: string, currentToken: string): Promise<void> {
+    const currentKey = this.hash(currentToken);
+    for (const [key, session] of this.items) {
+      if (session.userId === userId && key !== currentKey) {
+        this.items.delete(key);
+      }
+    }
+  }
+
   private hash(token: string): string {
     return createHash('sha256').update(token).digest('hex');
   }
