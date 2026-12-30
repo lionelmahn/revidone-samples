@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { Clock } from '../common/clock.js';
 import { DoctorsService } from '../doctors/doctors.service.js';
@@ -51,6 +53,27 @@ export class AppointmentsService {
     return appointments.sort(
       (a, b) => a.startAt.getTime() - b.startAt.getTime(),
     );
+  }
+
+  async markDone(doctorUserId: string, id: string): Promise<Appointment> {
+    const appointment = await this.appointments.findById(id);
+    if (!appointment) {
+      throw new NotFoundException('Không tìm thấy lịch khám');
+    }
+    const doctor = await this.doctors.get(appointment.doctorId);
+    if (doctor.userId !== doctorUserId) {
+      throw new ForbiddenException('Đây không phải lịch khám của bạn');
+    }
+    if (appointment.status === 'DONE') {
+      throw new ConflictException('Lịch khám này đã được đánh dấu');
+    }
+    if (appointment.startAt > this.clock.now()) {
+      throw new BadRequestException('Chưa tới giờ khám');
+    }
+
+    const done: Appointment = { ...appointment, status: 'DONE' };
+    await this.appointments.save(done);
+    return done;
   }
 
   private assertValidStart(startAt: Date): void {
