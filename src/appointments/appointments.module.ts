@@ -6,10 +6,11 @@ import { AppointmentsController } from './appointments.controller.js';
 import { AppointmentsRepository } from './appointments.repository.js';
 import { AppointmentsService } from './appointments.service.js';
 import { RemindersService } from './reminders.service.js';
+import { StatsController } from './stats.controller.js';
 
 @Module({
   imports: [AuthModule, DoctorsModule, NotificationsModule],
-  controllers: [AppointmentsController],
+  controllers: [AppointmentsController, StatsController],
   providers: [AppointmentsRepository, AppointmentsService, RemindersService],
   exports: [AppointmentsRepository, RemindersService],
 })
