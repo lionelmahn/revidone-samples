@@ -46,11 +46,18 @@ export class AppointmentsService {
     return appointment;
   }
 
-  async listMine(patientId: string): Promise<Appointment[]> {
+  async listMine(
+    patientId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<{ items: Appointment[]; total: number }> {
     const appointments = await this.appointments.findByPatient(patientId);
-    return appointments.sort(
-      (a, b) => a.startAt.getTime() - b.startAt.getTime(),
-    );
+    appointments.sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
+    const start = (page - 1) * pageSize;
+    return {
+      items: appointments.slice(start, start + pageSize),
+      total: appointments.length,
+    };
   }
 
   private assertValidStart(startAt: Date): void {
