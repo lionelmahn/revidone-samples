@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
@@ -30,5 +30,10 @@ export class AppointmentsController {
   @Roles('PATIENT')
   listMine(@CurrentUser() user: User) {
     return this.appointments.listMine(user.id);
+  }
+
+  @Get(':id')
+  getDetail(@Param('id') id: string) {
+    return this.appointments.getDetail(id);
   }
 }
